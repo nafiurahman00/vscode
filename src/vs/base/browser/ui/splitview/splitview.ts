@@ -1481,7 +1481,10 @@ export class SplitView<TLayoutContext = undefined, TView extends IView<TLayoutCo
 			}
 		}
 
-		// then, hidden views
+		// then, hidden views, unless a visible view that can resize sits before or past it: that view takes the drag,
+		// and the hidden view would otherwise show on the first move of the sash (#190972)
+		let hiddenSnapIndex: number | undefined;
+
 		for (const index of indexes) {
 			const viewItem = this.viewItems[index];
 
@@ -1489,12 +1492,12 @@ export class SplitView<TLayoutContext = undefined, TView extends IView<TLayoutCo
 				return undefined;
 			}
 
-			if (!viewItem.visible && viewItem.snap) {
-				return index;
+			if (hiddenSnapIndex === undefined && !viewItem.visible && viewItem.snap) {
+				hiddenSnapIndex = index;
 			}
 		}
 
-		return undefined;
+		return hiddenSnapIndex;
 	}
 
 	private areViewsDistributed() {
